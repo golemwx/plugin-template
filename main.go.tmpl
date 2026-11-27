@@ -1,0 +1,63 @@
+package main
+
+import (
+	"context"
+	"log/slog"
+	"os"
+
+	"github.com/golemwx/sdk/business/message"
+	"github.com/golemwx/sdk/plugin"
+	"github.com/golemwx/sdk/topic"
+	eventtype "github.com/golemwx/sdk/types/event"
+	messagetype "github.com/golemwx/sdk/types/message"
+	plugintype "github.com/golemwx/sdk/types/plugin"
+)
+
+// starterPlugin 通过宿主注入的消息能力回复文本
+type starterPlugin struct {
+	Messages message.Ability // 宿主注入的消息能力
+}
+
+// Metadata 声明插件在宿主中的标识和展示信息
+func (*starterPlugin) Metadata() *plugintype.Metadata {
+	return &plugintype.Metadata{
+		ID:      "{{.ID}}",
+		Name:    "{{.ID}}",
+		Version: "0.1.0",
+	}
+}
+
+// Subscriptions 声明以消费者模式订阅文本消息
+func (*starterPlugin) Subscriptions() []*plugintype.Subscription {
+	return []*plugintype.Subscription{{Topic: topic.MessageText, Mode: plugintype.SubscribeModeConsumer}}
+}
+
+// OnConsume 回复发给本插件的 ping 文本，其他消息留给后续消费者
+func (instance *starterPlugin) OnConsume(ctx context.Context, event *eventtype.Event) bool {
+	incoming := event.GetMessage()
+	if event.GetTopic() != topic.MessageText || incoming.GetDirection() != messagetype.DirectionInbound {
+		return false
+	}
+	if incoming.GetContent() != "{{.ID}} ping" || incoming.GetSender().GetUsername() == "" {
+		return false
+	}
+
+	_, err := instance.Messages.Send(ctx, &messagetype.Message{
+		Type:     &message.TypeText,
+		Receiver: incoming.GetSender(),
+		Data:     &messagetype.Message_Text{Text: &messagetype.Text{Content: "pong"}},
+	})
+	if err != nil {
+		slog.ErrorContext(ctx, "回复文本消息失败", "error", err)
+		return false
+	}
+	return true
+}
+
+// main 启动插件进程
+func main() {
+	if err := plugin.Serve(&starterPlugin{}); err != nil {
+		slog.Error("插件启动失败", "error", err)
+		os.Exit(1)
+	}
+}
