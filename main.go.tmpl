@@ -20,10 +20,15 @@ type starterPlugin struct {
 
 // Metadata 声明插件在宿主中的标识和展示信息
 func (*starterPlugin) Metadata() *plugintype.Metadata {
+    // TODO 请自行修改插件元数据
 	return &plugintype.Metadata{
-		ID:      "{{.ID}}",
-		Name:    "{{.ID}}",
-		Version: "0.1.0",
+		ID:          "{{.ID}}",
+		Name:        "{{.ID}}",
+		Description: "这是一个插件模板，插件ID是 {{.ID}}",
+		Author:      "template",
+		Version:     "1.0.0",
+		Priority:    0,
+		Next:        false,
 	}
 }
 
@@ -34,6 +39,7 @@ func (*starterPlugin) Subscriptions() []*plugintype.Subscription {
 
 // OnConsume 回复发给本插件的 ping 文本，其他消息留给后续消费者
 func (instance *starterPlugin) OnConsume(ctx context.Context, event *eventtype.Event) bool {
+    // TODO 请自行实现插件消费逻辑
 	incoming := event.GetMessage()
 	if event.GetTopic() != topic.MessageText || incoming.GetDirection() != messagetype.DirectionInbound {
 		return false
@@ -45,7 +51,7 @@ func (instance *starterPlugin) OnConsume(ctx context.Context, event *eventtype.E
 	_, err := instance.Messages.Send(ctx, &messagetype.Message{
 		Type:     &message.TypeText,
 		Receiver: incoming.GetSender(),
-		Data:     &messagetype.Message_Text{Text: &messagetype.Text{Content: "pong"}},
+		Data:     &messagetype.Message_Text{Text: &messagetype.Text{Content: "{{.ID}} pong"}},
 	})
 	if err != nil {
 		slog.ErrorContext(ctx, "回复文本消息失败", "error", err)
