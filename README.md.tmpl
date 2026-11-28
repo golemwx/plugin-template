@@ -1,0 +1,32 @@
+# {{.ID}} 插件
+
+这是由 [Golem 插件模板](https://github.com/golemwx/golem-plugin-template) 初始化的独立 Go 插件模块
+
+## 功能
+
+- 订阅 `topic.MessageText` 文本消息
+- 收到普通文本 `{{.ID}} ping` 时，使用宿主注入的消息能力回复 `{{.ID}} pong`
+- 未匹配的消息交由后续消费者处理
+
+## 修改插件
+
+- 在 `main.go` 中修改插件标识、名称、作者、版本和优先级等元数据
+- 按需调整 `Subscriptions()` 中的主题与订阅模式
+- 在 `OnConsume()` 中实现自己的消息消费和回复逻辑
+- 如果无需文本消息订阅，可移除 `Subscriptions()` 和 `OnConsume()`，保留元数据与启动入口
+
+## 构建与测试
+
+在 Golem 插件合集目录运行：
+
+```powershell
+task build:{{.ID}}
+```
+
+也可以进入本目录执行测试：
+
+```powershell
+go test ./...
+```
+
+此插件使用独立 `go.mod`。在 Golem 插件合集工作区中由 `task init:{{.ID}}` 创建时，会自动登记到 `go.work`
