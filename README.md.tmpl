@@ -20,7 +20,13 @@
 在 Golem 插件合集目录运行：
 
 ```powershell
-task build:{{.ID}}
+golem plugin build {{.ID}}
+```
+
+交叉编译示例：
+
+```powershell
+golem plugin build {{.ID}} -os=linux -arch=amd64
 ```
 
 也可以进入本目录执行测试：
@@ -29,4 +35,4 @@ task build:{{.ID}}
 go test ./...
 ```
 
-此插件使用独立 `go.mod`。在 Golem 插件合集工作区中由 `task init:{{.ID}}` 创建时，会自动登记到 `go.work`
+此插件使用独立 `go.mod`。在有活动 `go.work` 的 Golem 插件合集目录中由 `golem plugin init {{.ID}}` 创建时，会自动登记到 `go.work`
